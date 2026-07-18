@@ -1,6 +1,7 @@
 import argon2 from 'argon2';
 import pool from '../db/pool.js';
 import { createAccessToken } from '../auth/accessToken.js';
+import { generateRefreshToken, hashRefreshToken } from '../auth/refreshToken.js';
 
 export async function register(req, res) {
     try {
@@ -113,10 +114,18 @@ export async function login(req, res) {
 
         if (await argon2.verify(user.password_hash, password)) {
             const accessToken = await createAccessToken(user.id);
+            const rawRefreshToken = generateRefreshToken();
+            const hashedRefreshToken = hashRefreshToken(rawRefreshToken);
+            const refreshTokenExpDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days from now
 
+            await pool.query(
+                'INSERT INTO sessions (user_id, refresh_token_hash, expires_at) VALUES ($1, $2, $3)',
+                [user.id, hashedRefreshToken, refreshTokenExpDate]
+            );
             return res.status(200).json({
                 message: 'Login successful',
                 accessToken,
+                refreshToken: rawRefreshToken,
                 user: {
                     id: user.id,
                     email: user.email,
@@ -133,5 +142,113 @@ export async function login(req, res) {
         return res.status(500).json({
             error: 'Internal server error during login',
         });
+    }
+}
+
+export async function logout(req, res) {
+    const { refreshToken } = req.body;
+
+    if (typeof refreshToken !== 'string' || refreshToken.length === 0) {
+        return res.status(400).json({
+            error: 'refreshToken must be a non-empty string',
+        });
+    }
+
+    const hashedRefreshTokenToRevoke = hashRefreshToken(refreshToken);
+
+    try {
+        const result = await pool.query(
+            'UPDATE sessions SET revoked_at = NOW() WHERE refresh_token_hash = $1 AND revoked_at IS NULL',
+            [hashedRefreshTokenToRevoke]
+        );
+
+        return res.status(204).send(); 
+    } catch (error) {
+        console.error('Error during logout:', error);
+        return res.status(500).json({
+            error: 'Internal server error during logout',
+        });
+    }
+}
+
+export async function refresh(req, res) {
+    const { refreshToken } = req.body;
+
+    if (
+        typeof refreshToken !== 'string' ||
+        refreshToken.length === 0
+    ) {
+        return res.status(400).json({
+            error: 'refreshToken must be a non-empty string',
+        });
+    }
+
+    const submittedTokenHash = hashRefreshToken(refreshToken);
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
+
+        const result = await client.query(
+            `SELECT id, user_id, expires_at, revoked_at
+             FROM sessions
+             WHERE refresh_token_hash = $1
+             FOR UPDATE`,
+            [submittedTokenHash],
+        );
+
+        if (result.rows.length === 0) {
+            await client.query('ROLLBACK');
+
+            return res.status(401).json({
+                error: 'Invalid or expired refresh token',
+            });
+        }
+
+        const session = result.rows[0];
+
+        if (
+            session.revoked_at !== null ||
+            new Date(session.expires_at) <= new Date()
+        ) {
+            await client.query('ROLLBACK');
+
+            return res.status(401).json({
+                error: 'Invalid or expired refresh token',
+            });
+        }
+
+        const newAccessToken = await createAccessToken(session.user_id);
+
+        const newRefreshToken = generateRefreshToken();
+        const newRefreshTokenHash = hashRefreshToken(newRefreshToken);
+
+        const newExpiresAt = new Date(
+            Date.now() + 30 * 24 * 60 * 60 * 1000,
+        );
+
+        await client.query(
+            `UPDATE sessions
+             SET refresh_token_hash = $1,
+                 expires_at = $2
+             WHERE id = $3`,
+            [newRefreshTokenHash, newExpiresAt, session.id],
+        );
+
+        await client.query('COMMIT');
+
+        return res.status(200).json({
+            accessToken: newAccessToken,
+            refreshToken: newRefreshToken,
+        });
+    } catch (error) {
+        await client.query('ROLLBACK');
+        console.error('Error refreshing token:', error);
+
+        return res.status(500).json({
+            error: 'Internal server error during token refresh',
+        });
+    } finally {
+        client.release();
     }
 }
