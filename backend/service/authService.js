@@ -1,5 +1,6 @@
 import argon2 from 'argon2';
 import pool from '../db/pool.js';
+import { createAccessToken } from '../auth/accessToken.js';
 
 export async function register(req, res) {
     try {
@@ -111,8 +112,11 @@ export async function login(req, res) {
         const user = result.rows[0];
 
         if (await argon2.verify(user.password_hash, password)) {
+            const accessToken = await createAccessToken(user.id);
+
             return res.status(200).json({
                 message: 'Login successful',
+                accessToken,
                 user: {
                     id: user.id,
                     email: user.email,

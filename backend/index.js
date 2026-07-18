@@ -3,6 +3,7 @@ const app = express();
 const port = 1010;
 import pool from './db/pool.js';
 import authRoutes from './routes/authRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 app.use(express.json());
 
@@ -15,6 +16,7 @@ app.get('/health-check', (req, res) => {
 });
 
 app.use('/auth', authRoutes);
+app.use('/users', userRoutes);
 
 async function startServer() {
     try {
