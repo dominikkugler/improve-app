@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17
+    container_name: improve_app_db
+    ports: 
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: improve_app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
