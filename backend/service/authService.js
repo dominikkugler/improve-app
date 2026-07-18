@@ -171,6 +171,23 @@ export async function logout(req, res) {
     }
 }
 
+export async function logoutAll(req, res) {
+    const userId = req.user.id;
+
+    try {
+        await pool.query(
+            'UPDATE sessions SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL',
+            [userId]
+        );
+        return res.status(204).send();
+    } catch (error) {
+        console.error('Error during logout all:', error);
+        return res.status(500).json({
+            error: 'Internal server error during logout all',
+        });
+    }
+}
+
 export async function refresh(req, res) {
     const { refreshToken } = req.body;
 
