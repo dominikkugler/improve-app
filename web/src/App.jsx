@@ -6,17 +6,29 @@ function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginStatus, setLoginStatus] = useState(null);
+  const [registerStatus, setRegisterStatus] = useState(null);
 
   const changePage = (newPage) => {
     setEmail('');
     setPassword('');
     setLoginStatus(null);
+    setRegisterStatus(null);
     setPage(newPage);
   }
 
-  const handleLoginSubmit = (event) => {
+  const handleLoginSubmit = async (event) => {
     event.preventDefault();
-    console.log('Login submitted:', { email, password });
+    
+    try {
+      const response = await apiClient.post('/auth/login', {
+        email,
+        password,
+      });
+      setLoginStatus(response.data.message);
+    } catch (error) {
+      console.error('Error during login:', error);
+      setLoginStatus(error.response?.data?.error ?? 'Login failed');
+    }
   }
 
   const handleRegisterSubmit = async (event) => {
@@ -27,10 +39,10 @@ function App() {
         email,
         password,
       });
-      setLoginStatus(response.data.message);
+      setRegisterStatus(response.data.message);
     } catch (error) {
       console.error('Error during registration:', error);
-      setLoginStatus(error.response?.data?.error ?? 'Registration failed');
+      setRegisterStatus(error.response?.data?.error ?? 'Registration failed');
     }
   }
 
@@ -61,6 +73,7 @@ function App() {
           />
           <button type="submit">Login</button>
         </form>
+        {loginStatus && <p role="status">{loginStatus}</p>}
       </>
     );
   }
@@ -86,7 +99,7 @@ function App() {
           />
           <button type="submit">Register</button>
         </form>
-        {loginStatus && <p role="status">{loginStatus}</p>}
+        {registerStatus && <p role="status">{registerStatus}</p>}
       </>
     )
   }

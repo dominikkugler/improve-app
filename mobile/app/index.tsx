@@ -1,12 +1,13 @@
 import { Button, Text, View, TextInput } from "react-native";
 import { useState } from 'react';
-import axios from 'axios';
+import apiClient from '../api/client';
 
 export default function Index() {
   const [page, setPage] = useState('home');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginStatus, setLoginStatus] = useState('')
+  const [registerStatus, setRegisterStatus] = useState('')
 
   const changePage = (newPage: string) => {
     setEmail('');
@@ -15,20 +16,29 @@ export default function Index() {
     setPage(newPage);
   }
 
-  const handleLoginSubmit = (email: string, password: string) => {
-    console.log('Login submitted:', { email, password });
+  const handleLoginSubmit = async (email: string, password: string) => {
+    try {
+      const response = await apiClient.post('/auth/login', {
+        email: email,
+        password: password
+      });
+      setLoginStatus(response.data.message);
+    } catch (error: any) {
+      console.error('Error during login:', error);
+      setLoginStatus(error.response?.data?.error ?? 'Login failed');
+    }
   }
 
   const handleRegisterSubmit = async (email: string, password: string) => {
     try {
-      const response = await axios.post("http://192.168.8.143:1010/auth/register", {
+      const response = await apiClient.post('/auth/register', {
         email: email,
         password: password
-      })
-      setLoginStatus(response.data.message);
+      });
+      setRegisterStatus(response.data.message);
     } catch (error: any) {
       console.error('Error during registration:', error);
-      setLoginStatus(error.response?.data?.error ?? 'Registration failed');
+      setRegisterStatus(error.response?.data?.error ?? 'Registration failed');
     }
   }
 
@@ -57,6 +67,7 @@ export default function Index() {
             secureTextEntry
           />
           <Button title='Login' onPress={() => handleLoginSubmit(email, password)} />
+          {loginStatus && <Text>{loginStatus}</Text>}
       </View>
     )
   }
@@ -86,7 +97,7 @@ export default function Index() {
             secureTextEntry
           />
           <Button title='Register' onPress={() => handleRegisterSubmit(email, password)} />
-          {loginStatus && <Text>{loginStatus}</Text>}
+          {registerStatus && <Text>{registerStatus}</Text>}
       </View>
     )
   }
