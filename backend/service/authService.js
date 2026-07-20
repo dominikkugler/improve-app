@@ -157,7 +157,7 @@ export async function logout(req, res) {
     const hashedRefreshTokenToRevoke = hashRefreshToken(refreshToken);
 
     try {
-        const result = await pool.query(
+        await pool.query(
             'UPDATE sessions SET revoked_at = NOW() WHERE refresh_token_hash = $1 AND revoked_at IS NULL',
             [hashedRefreshTokenToRevoke]
         );
