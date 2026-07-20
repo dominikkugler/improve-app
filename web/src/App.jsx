@@ -1,24 +1,37 @@
 import { useState } from 'react'
+import apiClient from './api/client';
 
 function App() {
   const [page, setPage] = useState('home');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loginStatus, setLoginStatus] = useState(null);
+
+  const changePage = (newPage) => {
+    setEmail('');
+    setPassword('');
+    setLoginStatus(null);
+    setPage(newPage);
+  }
 
   const handleLoginSubmit = (event) => {
     event.preventDefault();
-    const formData = new FormData(event.target);
-    setEmail(formData.get('email'));
-    setPassword(formData.get('password'));
     console.log('Login submitted:', { email, password });
   }
 
-  const handleRegisterSubmit = (event) => {
+  const handleRegisterSubmit = async (event) => {
     event.preventDefault();
-    const formData = new FormData(event.target);
-    setEmail(formData.get('email'));
-    setPassword(formData.get('password'));
-    console.log('Register submitted:', { email, password });
+
+    try {
+      const response = await apiClient.post('/auth/register', {
+        email,
+        password,
+      });
+      setLoginStatus(response.data.message);
+    } catch (error) {
+      console.error('Error during registration:', error);
+      setLoginStatus(error.response?.data?.error ?? 'Registration failed');
+    }
   }
 
   const isHomePage = page === 'home';
@@ -30,10 +43,22 @@ function App() {
       <>
         <h2>Login</h2>
         <form onSubmit={handleLoginSubmit}>
-          <label>Email:</label>
-          <input type="email" name="email" required />
-          <label>Password:</label>
-          <input type="password" name="password" required />
+          <label htmlFor="login-email">Email:</label>
+          <input 
+            id="login-email"
+            type="email" 
+            name="email" 
+            required 
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <label htmlFor="login-password">Password:</label>
+          <input 
+            id="login-password"
+            type="password" 
+            name="password"
+            required 
+            onChange={(e) => setPassword(e.target.value)}
+          />
           <button type="submit">Login</button>
         </form>
       </>
@@ -46,11 +71,22 @@ function App() {
         <h2>Register</h2>
         <form onSubmit={handleRegisterSubmit}>
           <label>Email:</label>
-          <input type="email" name="email" required />
+          <input 
+            type="email" 
+            name="email" 
+            required 
+            onChange={(e) => setEmail(e.target.value)}
+          />
           <label>Password:</label>
-          <input type="password" name="password" required />
+          <input 
+            type="password" 
+            name="password"
+            required 
+            onChange={(e) => setPassword(e.target.value)}
+          />
           <button type="submit">Register</button>
         </form>
+        {loginStatus && <p role="status">{loginStatus}</p>}
       </>
     )
   }
@@ -59,9 +95,9 @@ function App() {
     <>
       <h1>Improve App</h1>
       <nav>
-        <button onClick={() => setPage('home')}>Home</button>
-        <button onClick={() => setPage('login')}>Login</button>
-        <button onClick={() => setPage('register')}>Register</button>
+        <button onClick={() => changePage('home')}>Home</button>
+        <button onClick={() => changePage('login')}>Login</button>
+        <button onClick={() => changePage('register')}>Register</button>
       </nav>
 
       {isHomePage && <p>Welcome to the Improve App!</p>}

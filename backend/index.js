@@ -1,4 +1,5 @@
 import express from "express";
+import cors from 'cors';
 const app = express();
 const port = 1010;
 import pool from './db/pool.js';
@@ -6,6 +7,7 @@ import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 
 app.use(express.json());
+app.use(cors({ origin: 'http://localhost:5173' }));
 
 app.get('/', (req, res) => {
     res.send('This is an Improve App');
@@ -22,7 +24,7 @@ async function startServer() {
     try {
         await pool.query('SELECT NOW()');
         console.log('Database connection successful');
-        app.listen(port, () => {
+        app.listen(port, '0.0.0.0',() => {
             console.log(`Server is running on port ${port}`);
         });
     } catch (error) {

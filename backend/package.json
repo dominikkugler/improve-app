@@ -15,6 +15,7 @@
     "migrate:down": "npm run migrate -- down"
   },
   "dependencies": {
+    "cors": "^2.8.6",
     "express": "^5.2.1",
     "jose": "^6.2.3",
     "pg": "^8.22.0"
