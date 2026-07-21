@@ -33,7 +33,7 @@ export default function Index() {
           return;
         }
 
-        const refreshResponse = await apiClient.post('/auth/refresh', {
+        const refreshResponse = await apiClient.post('/auth/mobile/refresh', {
           refreshToken: storedRefreshToken,
         });
 
@@ -72,7 +72,7 @@ export default function Index() {
 
   const handleLoginSubmit = async (email: string, password: string) => {
     try {
-      const response = await apiClient.post('/auth/login', {
+      const response = await apiClient.post('/auth/mobile/login', {
         email: email,
         password: password
       });
@@ -104,7 +104,7 @@ export default function Index() {
       const refreshToken = await getRefreshToken();
 
       if (refreshToken) {
-        await apiClient.post('/auth/logout', {
+        await apiClient.post('/auth/mobile/logout', {
           refreshToken,
         });
       }
