@@ -29,6 +29,7 @@ export async function authenticate(req, res, next) {
         req.user = { id: payload.sub };
         next();
     } catch (error) {
+        console.log(error);
         return res.status(401).json({
             error: 'Invalid or expired access token',
         });
