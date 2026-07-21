@@ -243,7 +243,7 @@ export async function webLogout(req, res) {
         );
         }
 
-        clearRefreshCookie();
+        clearRefreshCookie(res);
 
         return res.status(204).send();
     } catch (error) {
@@ -387,7 +387,7 @@ export async function webRefresh(req, res) {
         typeof refreshToken !== 'string' ||
         refreshToken.length === 0
     ) {
-        clearRefreshCookie();
+        clearRefreshCookie(res);
         return res.status(401).json({
             error: 'refreshToken must be a non-empty string',
         });
@@ -409,7 +409,7 @@ export async function webRefresh(req, res) {
 
         if (result.rows.length === 0) {
             await client.query('ROLLBACK');
-            clearRefreshCookie();
+            clearRefreshCookie(res);
             return res.status(401).json({
                 error: 'Invalid or expired refresh token',
             });
@@ -422,7 +422,7 @@ export async function webRefresh(req, res) {
             new Date(session.expires_at) <= new Date()
         ) {
             await client.query('ROLLBACK');
-            clearRefreshCookie();
+            clearRefreshCookie(res);
             return res.status(401).json({
                 error: 'Invalid or expired refresh token',
             });
@@ -468,7 +468,7 @@ export async function webRefresh(req, res) {
     }
 }
 
-const clearRefreshCookie = () => {
+const clearRefreshCookie = (res) => {
   res.clearCookie('refreshToken', {
     httpOnly: true,
     secure: false,
