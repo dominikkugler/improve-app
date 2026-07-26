@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import apiClient from '../api/client';
-import useAuth from '../../auth/useAuth';
+import apiClient from '../../api/client';
+import useAuth from '../../../auth/useAuth';
+import './loginPage.css';
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -30,8 +31,8 @@ export default function LoginPage() {
         }
     };
     return (
-        <>
-        <h2>Login</h2>
+        <div className="loginFormContainer">
+        <h2>Welcome back, please log in</h2>
         <form onSubmit={handleSubmit}>
             <label htmlFor="login-email">Email:</label>
             <input
@@ -53,7 +54,9 @@ export default function LoginPage() {
             <button type="submit">Login</button>
         </form>
 
-        {loginStatus && <p role="status">{loginStatus}</p>}
-        </>
+        {loginStatus && <p className="loginStatus" role="status">
+            {loginStatus}
+        </p>}
+        </div>
     );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import apiClient from '../api/client';
+import apiClient from '../../api/client';
+import './registerPage.css';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -38,8 +39,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <>
-      <h2>Register</h2>
+    <div className="registerFormContainer">
+      <h2>Join Improve App</h2>
 
       <form onSubmit={handleRegisterSubmit}>
         <label htmlFor="register-email">Email:</label>
@@ -71,8 +72,10 @@ export default function RegisterPage() {
       </form>
 
       {registerStatus && (
-        <p role="alert">{registerStatus}</p>
+        <p role="alert" className="registerStatus">
+          {registerStatus}
+        </p>
       )}
-    </>
+    </div>
   );
 }
