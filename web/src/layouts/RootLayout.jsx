@@ -2,6 +2,8 @@ import { NavLink, useNavigate } from 'react-router';
 import apiClient from '../api/client';
 import useAuth from '../../auth/useAuth'; 
 import { Outlet } from 'react-router';
+import '../../index.css';
+import './rootLayout.css';
 
 export default function RootLayout() {
   const navigate = useNavigate();
@@ -21,20 +23,30 @@ export default function RootLayout() {
 
   return (
     <>
-    <nav>
-      <NavLink to="/">Home</NavLink>
+    <nav className="topNavbar">
+      <NavLink className="navLink" role="menuitem" to="/">
+        Home
+      </NavLink>
 
       {!user && (
         <>
-          <NavLink to="/login">Login</NavLink>
-          <NavLink to="/register">Register</NavLink>
+          <NavLink className="navLink" role="menuitem" to="/login">
+            Login
+          </NavLink>
+          <NavLink className="navLink" role="menuitem" to="/register">
+            Register
+          </NavLink>
         </>
       )}
 
       {user && (
         <>
-          <NavLink to="/profile">Profile</NavLink>
-          <button onClick={handleLogout}>Logout</button>
+          <NavLink role="menuitem" className="navLink" to="/profile">
+            Profile
+          </NavLink>
+          <button className="logout" onClick={handleLogout}>
+            Logout
+          </button>
         </>
       )}
     </nav>
