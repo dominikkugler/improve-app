@@ -44,6 +44,7 @@ export default function Register() {
         />
         <Button title='Register' onPress={() => handleRegisterSubmit(email, password)} />
         {registerStatus && <Text>{registerStatus}</Text>}
+        <Button title="Already have an account? Log in" onPress={() => router.push('/login')} />
       </View>
     </ScreenContainer>
   )
