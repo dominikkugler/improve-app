@@ -1,4 +1,3 @@
-import {verifyAccessToken} from '../auth/accessToken.js';
 import pool from '../db/pool.js';
 
 export async function getAllUsers(req, res) {
@@ -28,7 +27,7 @@ export async function getMyUser(req, res) {
         const userId = req.user.id;
 
         const result = await pool.query(
-            'SELECT id, email, created_at FROM users WHERE id = $1',
+            'SELECT id, email, role, created_at FROM users WHERE id = $1',
             [userId]
         );
 
@@ -43,6 +42,7 @@ export async function getMyUser(req, res) {
         return res.status(200).json({
             id: user.id,
             email: user.email,
+            role: user.role,
             createdAt: user.created_at,
         });
     } catch (error) {

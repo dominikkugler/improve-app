@@ -11,8 +11,8 @@ const accessTokenSecret = new TextEncoder().encode(
 const issuer = 'improve-app';
 const audience = 'improve-app-api';
 
-export async function createAccessToken(userId) {
-    return new SignJWT({})
+export async function createAccessToken(userId, userRole) {
+    return new SignJWT({ role: userRole })
         .setProtectedHeader({
             alg: 'HS256',
             typ: 'JWT',

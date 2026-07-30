@@ -26,7 +26,10 @@ export async function authenticate(req, res, next) {
             });
         }
 
-        req.user = { id: payload.sub };
+        req.user = { 
+            id: payload.sub,
+            role: payload.role,
+        };
         next();
     } catch (error) {
         console.log(error);

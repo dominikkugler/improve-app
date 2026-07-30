@@ -11,7 +11,7 @@ import {
 import ScreenContainer from '../../components/ScreenContainer';
 
 export default function More() {
-  const { setAccessToken, setUser } = useAuth();
+  const { user, setAccessToken, setUser } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -62,6 +62,9 @@ export default function More() {
         <Text>Journal</Text>
         <Text>Groups</Text>
         <Text>Settings</Text>
+        {user?.role === 'admin' && (
+          <Text>Manage users</Text>
+        )}
       </View>
 
       <Button

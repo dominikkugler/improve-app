@@ -21,6 +21,9 @@ export default function AuthLayout() {
             <aside>
                 <NavLink to="/dashboard">Dashboard</NavLink>
                 <NavLink to="/profile">Profile</NavLink>
+                {user?.role === 'admin' && (
+                    <NavLink to="/manage-users">Manage users</NavLink>
+                )}
             </aside>
             <div>
                 <header>

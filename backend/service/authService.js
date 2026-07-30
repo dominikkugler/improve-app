@@ -44,7 +44,7 @@ export async function register(req, res) {
         const result = await pool.query(
             `INSERT INTO users (email, password_hash)
              VALUES ($1, $2)
-             RETURNING id, email, created_at`,
+             RETURNING id, email, role, created_at`,
             [normalizedEmail, passwordHash],
         );
 
@@ -53,6 +53,7 @@ export async function register(req, res) {
             id: result.rows[0].id,
             email: result.rows[0].email,
             createdAt: result.rows[0].created_at,
+            role: result.rows[0].role,
         });
     } catch (error) {
         if (error.code === '23505') {
@@ -100,7 +101,7 @@ export async function loginMobile(req, res) {
         }
 
         const result = await pool.query(
-            `SELECT id, email, password_hash FROM users WHERE email = $1`,
+            `SELECT id, email, password_hash, role FROM users WHERE email = $1`,
             [normalizedEmail]
         );
 
@@ -113,7 +114,7 @@ export async function loginMobile(req, res) {
         const user = result.rows[0];
 
         if (await argon2.verify(user.password_hash, password)) {
-            const accessToken = await createAccessToken(user.id);
+            const accessToken = await createAccessToken(user.id, user.role);
             const rawRefreshToken = generateRefreshToken();
             const hashedRefreshToken = hashRefreshToken(rawRefreshToken);
             const refreshTokenExpDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days from now
@@ -129,6 +130,7 @@ export async function loginMobile(req, res) {
                 user: {
                     id: user.id,
                     email: user.email,
+                    role: user.role,
                 },
             });
         } else {
@@ -176,7 +178,7 @@ export async function webLogin(req, res) {
         }
 
         const result = await pool.query(
-            `SELECT id, email, password_hash FROM users WHERE email = $1`,
+            `SELECT id, email, password_hash, role FROM users WHERE email = $1`,
             [normalizedEmail]
         );
 
@@ -189,7 +191,7 @@ export async function webLogin(req, res) {
         const user = result.rows[0];
 
         if (await argon2.verify(user.password_hash, password)) {
-            const accessToken = await createAccessToken(user.id);
+            const accessToken = await createAccessToken(user.id, user.role);
             const rawRefreshToken = generateRefreshToken();
             const hashedRefreshToken = hashRefreshToken(rawRefreshToken);
             const refreshTokenExpDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days from now
@@ -211,6 +213,7 @@ export async function webLogin(req, res) {
                 user: {
                     id: user.id,
                     email: user.email,
+                    role: user.role,
                 },
             });
         } else {
@@ -345,7 +348,12 @@ export async function refreshMobile(req, res) {
             });
         }
 
-        const newAccessToken = await createAccessToken(session.user_id);
+        const sessionUser = await client.query(
+            `SELECT id, email, role FROM users WHERE id = $1`,
+            [session.user_id]
+        );
+
+        const newAccessToken = await createAccessToken(session.user_id, sessionUser.rows[0].role);
 
         const newRefreshToken = generateRefreshToken();
         const newRefreshTokenHash = hashRefreshToken(newRefreshToken);
@@ -428,7 +436,12 @@ export async function webRefresh(req, res) {
             });
         }
 
-        const newAccessToken = await createAccessToken(session.user_id);
+        const sessionUser = await client.query(
+            `SELECT id, email, role FROM users WHERE id = $1`,
+            [session.user_id]
+        );
+
+        const newAccessToken = await createAccessToken(session.user_id, sessionUser.rows[0].role);
 
         const newRefreshToken = generateRefreshToken();
         const newRefreshTokenHash = hashRefreshToken(newRefreshToken);
