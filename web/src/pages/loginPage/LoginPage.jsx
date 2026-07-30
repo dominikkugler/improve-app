@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import apiClient from '../../api/client';
 import useAuth from '../../../auth/useAuth';
-import './loginPage.css';
+import { NavLink } from 'react-router';
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -31,7 +31,7 @@ export default function LoginPage() {
         }
     };
     return (
-        <div className="loginFormContainer">
+        <div>
         <h2>Welcome back, please log in</h2>
         <form onSubmit={handleSubmit}>
             <label htmlFor="login-email">Email:</label>
@@ -54,7 +54,9 @@ export default function LoginPage() {
             <button type="submit">Login</button>
         </form>
 
-        {loginStatus && <p className="loginStatus" role="status">
+        <p>Do not have an account? <NavLink to="/register">Join Improve App!</NavLink></p>
+
+        {loginStatus && <p role="status">
             {loginStatus}
         </p>}
         </div>

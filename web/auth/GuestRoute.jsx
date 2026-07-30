@@ -9,7 +9,7 @@ export default function GuestRoute() {
   }
 
   if (user) {
-    return <Navigate to="/profile" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <Outlet />;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import apiClient from '../../api/client';
-import './registerPage.css';
+import { NavLink } from 'react-router';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -39,7 +39,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="registerFormContainer">
+    <div>
       <h2>Join Improve App</h2>
 
       <form onSubmit={handleRegisterSubmit}>
@@ -71,8 +71,10 @@ export default function RegisterPage() {
         </button>
       </form>
 
+      <p>Already have an account? <NavLink to="/login">Log in here</NavLink></p>
+
       {registerStatus && (
-        <p role="alert" className="registerStatus">
+        <p role="alert">
           {registerStatus}
         </p>
       )}
