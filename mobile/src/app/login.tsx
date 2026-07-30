@@ -23,7 +23,7 @@ export default function Login() {
       await saveRefreshToken(response.data.refreshToken);
       setUser(response.data.user);
       setLoginStatus(response.data.message);
-      router.replace('/(authenticated)/profile');
+      router.replace('/dashboard');
     } catch (error: any) {
       console.error('Error during login:', error);
       setLoginStatus(error.response?.data?.error ?? 'Login failed');
@@ -51,6 +51,7 @@ export default function Login() {
             />
             <Button title='Login' onPress={() => handleLoginSubmit(email, password)} />
             {loginStatus && <Text>{loginStatus}</Text>}
+            <Button title="Don't have an account? Join Improve App" onPress={() => router.push('/register')} />
           </View>
         </ScreenContainer>
     )
