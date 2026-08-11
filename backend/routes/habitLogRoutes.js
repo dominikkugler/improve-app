@@ -4,9 +4,9 @@ import { createHabitLog, updateHabitLog, getAllMyHabitLogs, getHabitLogsByHabitI
 
 const router = express.Router();
 
+router.get('/myAll', authenticate, getAllMyHabitLogs);
 router.post('/create/:id', authenticate, createHabitLog);
 router.patch('/:id', authenticate, updateHabitLog);
-router.get('/myAll', authenticate, getAllMyHabitLogs);
 router.get('/habit/:id', authenticate, getHabitLogsByHabitId);
 
 export default router;

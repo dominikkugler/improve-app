@@ -153,5 +153,37 @@ export async function restoreHabit(req, res) {
     }
 }
 
+export async function getTodayHabits(req, res) {
+    const userId = req.user.id;
+    const today = new Date();
+    const dayOfWeek = today.toLocaleString('en-US', { weekday: 'long' }).toUpperCase();
 
+    try {
+        const result = await pool.query(
+            `SELECT
+            h.*,
+            CASE
+                WHEN h.tracking_type = 'BINARY' THEN hl.id IS NOT NULL
+                WHEN h.tracking_type = 'NUMERIC' THEN COALESCE(hl.tracking_unit_current_value, 0) >= h.tracking_unit_goal
+                ELSE false
+            END AS completed,
+            hl.id AS log_id,
+            hl.tracking_unit_current_value AS current_value,
+            hl.notes
+            FROM habits h
+            LEFT JOIN habit_logs hl
+            ON hl.habit_id = h.id
+            AND hl.log_date = CURRENT_DATE
+            WHERE h.user_id = $1
+            AND h.is_archived = false
+            AND $2 = ANY(h.weekdays)
+            ORDER BY h.created_at ASC;`,
+            [userId, dayOfWeek]
+        );
+        res.status(200).json(result.rows);
+    } catch (error) {
+        console.error('Error fetching today\'s habits:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+}
 
