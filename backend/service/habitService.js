@@ -10,7 +10,7 @@ export async function createHabit(req, res) {
     if (trimmedName.length === 0) return res.status(400).json({ error: 'Name cannot be empty' });
     if (trimmedName.length > 255) return res.status(400).json({ error: 'Name cannot exceed 255 characters' });
 
-    if (trackingType === 'NUMERIC' && !trackingUnit && !trackingUnitGoal) {
+    if (trackingType === 'NUMERIC' && (!trackingUnit || !trackingUnitGoal)) {
         return res.status(400).json({
             error: 'Tracking unit and goal are required for numeric tracking type',
         });
@@ -20,6 +20,14 @@ export async function createHabit(req, res) {
         return res.status(400).json({
             error: 'Tracking unit and goal should not be provided for binary tracking type',
         });
+    }
+
+    if (!Array.isArray(weekdays) || weekdays.length === 0) {
+        return res.status(400).json({ error: 'Weekdays must be a non-empty array' });
+    }
+
+    if (new Set(weekdays).size !== weekdays.length) {
+        return res.status(400).json({ error: 'Weekdays cannot contain duplicates' });
     }
 
     try {
@@ -72,6 +80,32 @@ export async function updateHabit(req, res) {
     const userId = req.user.id;
     const habitId = req.params.id;
     const { name, description, category, trackingType, trackingUnit, trackingUnitGoal, weekdays } = req.body;
+
+    if (name === undefined) return res.status(400).json({ error: 'Name is required' });
+    if (typeof name !== 'string') return res.status(400).json({ error: 'Name must be a string' });
+    const trimmedName = name.trim();
+    if (trimmedName.length === 0) return res.status(400).json({ error: 'Name cannot be empty' });
+    if (trimmedName.length > 255) return res.status(400).json({ error: 'Name cannot exceed 255 characters' });
+
+    if (trackingType === 'NUMERIC' && (!trackingUnit || !trackingUnitGoal)) {
+        return res.status(400).json({
+            error: 'Tracking unit and goal are required for numeric tracking type',
+        });
+    }
+
+    if (trackingType === 'BINARY' && (trackingUnit || trackingUnitGoal)) {
+        return res.status(400).json({
+            error: 'Tracking unit and goal should not be provided for binary tracking type',
+        });
+    }
+
+    if (!Array.isArray(weekdays) || weekdays.length === 0) {
+        return res.status(400).json({ error: 'Weekdays must be a non-empty array' });
+    }
+
+    if (new Set(weekdays).size !== weekdays.length) {
+        return res.status(400).json({ error: 'Weekdays cannot contain duplicates' });
+    }
 
     try {
         const result = await pool.query(

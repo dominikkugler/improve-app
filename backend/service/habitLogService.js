@@ -9,6 +9,7 @@ function isTodayValidForHabit(habitWeekdays) {
 export async function createHabitLog(req, res) {
     const habitId = req.params.id;
     const userId = req.user.id;
+    let habit;
 
     // lookup the habit
     try {
@@ -19,7 +20,9 @@ export async function createHabitLog(req, res) {
         if (result.rows.length === 0) {
             return res.status(404).json({ error: 'Habit not found or this habit does not belong to the user' });
         }
-        if (!isTodayValidForHabit(result.rows[0].weekdays)) {
+        habit = result.rows[0];
+
+        if (!isTodayValidForHabit(habit.weekdays)) {
             return res.status(400).json({ error: 'Today is not a valid day for this habit' });
         }
     } catch (error) {
@@ -28,10 +31,14 @@ export async function createHabitLog(req, res) {
     }
 
 
-    const { trackingUnitCurrentValue, notes } = req.body;
+    const { trackingUnitCurrentValue = null, notes = null } = req.body ?? {};
+
+    if (habit.tracking_type === 'NUMERIC' && trackingUnitCurrentValue === null) {
+        return res.status(400).json({ error: 'trackingUnitCurrentValue is required for numeric habits' });
+    }
 
     // validate trackingUnitCurrentValue
-    if (trackingUnitCurrentValue < 0) {
+    if (trackingUnitCurrentValue !== null && trackingUnitCurrentValue < 0) {
         return res.status(400).json({ error: 'trackingUnitCurrentValue must be >= 0' });
     }
 
@@ -75,7 +82,7 @@ export async function updateHabitLog(req, res) {
 
     try {
         const result = await pool.query(
-            'UPDATE habit_logs SET tracking_unit_current_value = $1, notes = $2, updated_at = current_timestamp WHERE id = $3 RETURNING *',
+            'UPDATE habit_logs SET tracking_unit_current_value = $1, notes = $2 WHERE id = $3 RETURNING *',
             [trackingUnitCurrentValue, notes, habitLogId]
         );
         res.status(200).json(result.rows[0]);

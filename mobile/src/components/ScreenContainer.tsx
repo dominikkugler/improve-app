@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type ScreenContainerProps = {
   children: ReactNode;
@@ -9,9 +10,9 @@ export default function ScreenContainer({
   children,
 }: ScreenContainerProps) {
   return (
-      <View style={[styles.content]}>
+      <SafeAreaView style={styles.content}>
         {children}
-      </View>
+      </SafeAreaView>
   );
 }
 
@@ -19,6 +20,5 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     padding: 24,
-    justifyContent: 'center',
   },
 });

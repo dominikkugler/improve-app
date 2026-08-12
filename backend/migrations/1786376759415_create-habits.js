@@ -49,8 +49,9 @@ export const up = (pgm) => {
         weekdays: {
             type: 'text[]',
             notNull: true,
-            // ensure that the array doesn't contain duplicates and only contains valid weekdays
-            check: "array_length(array(SELECT DISTINCT unnest(weekdays)), 1) = array_length(weekdays, 1) AND weekdays <@ ARRAY['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']",},
+            // ensure that the array only contains valid weekdays
+            check: "array_length(weekdays, 1) > 0 AND weekdays <@ ARRAY['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']",        
+        },
         created_at: {
             type: 'timestamp',
             notNull: true,

@@ -12,6 +12,10 @@ export default function AuthLayout() {
         options={{ title: 'Habits' }}
       />
       <Tabs.Screen
+        name="new-habit"
+        options={{ title: 'New Habit' }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{ title: 'Profile' }}
       />

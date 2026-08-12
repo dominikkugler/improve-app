@@ -5,10 +5,11 @@ import RootLayout from './layouts/RootLayout';
 import DashboardPage from './pages/dashboardPage/DashboardPage';
 import LoginPage from './pages/loginPage/LoginPage';
 import RegisterPage from './pages/registerPage/RegisterPage';
-import ProfilePage from './pages/ProfilePage';
+import ProfilePage from './pages/profilePage/ProfilePage';
 import NotFoundPage from './pages/NotFoundPage';
 import DefaultRedirect from '../auth/DefaultRedirect';
 import AuthLayout from './layouts/AuthLayout';
+import HabitForm from './pages/habitForm/HabitForm';
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
         <Route element={<AuthLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/new-habit" element={<HabitForm />} />
         </Route>        
       </Route>
 
