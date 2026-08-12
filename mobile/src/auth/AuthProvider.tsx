@@ -12,6 +12,14 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     const didRestoreSession = useRef(false);
 
     useEffect(() => {
+        if (accessToken) {
+            apiClient.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
+        } else {
+            delete apiClient.defaults.headers.common.Authorization;
+        }
+    }, [accessToken]);
+
+    useEffect(() => {
         if (didRestoreSession.current) {
         return;
         }

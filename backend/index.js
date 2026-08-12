@@ -5,6 +5,8 @@ const port = 1010;
 import pool from './db/pool.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import habitRoutes from './routes/habitRoutes.js';
+import habitLogRoutes from './routes/habitLogRoutes.js';
 import cookieParser from 'cookie-parser';
 
 app.use(express.json());
@@ -24,6 +26,8 @@ app.get('/health-check', (req, res) => {
 
 app.use('/auth', authRoutes);
 app.use('/users', userRoutes);
+app.use('/habits', habitRoutes);
+app.use('/habitLogs', habitLogRoutes);
 
 async function startServer() {
     try {
